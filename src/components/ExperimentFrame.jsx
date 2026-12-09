@@ -1,0 +1,2 @@
+import React from 'react';
+export default function ExperimentFrame({title,description,children}){return <section className="experiment-frame" aria-label={title}><div className="frame-head"><div><p className="eyebrow">EXPERIMENTAL LAB</p><h2>{title}</h2><p>{description}</p></div><button onClick={async e=>{const panel=e.currentTarget.closest('section');try{if(document.fullscreenElement)await document.exitFullscreen();else await panel.requestFullscreen()}catch{panel.scrollIntoView({behavior:'instant'})}}}>Full screen / exit</button></div>{children}</section>}

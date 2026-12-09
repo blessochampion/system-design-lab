@@ -1,0 +1,3 @@
+# Contribution standards (draft)
+
+Keep changes small and focused. Use a branch and reviewable commits. Do not commit dependencies, build output, secrets or personal configuration. Keep the canonical curriculum IDs stable. Each lesson should contain original explanations, sources, learning objectives, a reproducible experiment, documented assumptions, at least one failure scenario, a knowledge check and tests. Keep simulation rules outside React and prefer deterministic state transitions. Provide keyboard controls, text alternatives and reduced-motion support. Run `npm test` and `npm run build` before proposing a change. Do not copy other courses' content or assets. Public contributions and licensing await owner approval.
