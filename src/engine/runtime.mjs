@@ -72,6 +72,11 @@ export function createSimulation({ model, scenarioId, config = null, seed = 0, i
     return { virtualTime, step: stepCount, state: copyData(state), pendingEvents: queue.length };
   }
 
+  function getPendingEvents() {
+    requireIdle();
+    return copyData(queue);
+  }
+
   function schedule(at, payload) {
     requireIdle();
     const event = scheduleEvent(at, payload, virtualTime, sequence);
@@ -152,7 +157,7 @@ export function createSimulation({ model, scenarioId, config = null, seed = 0, i
   }
 
   reset();
-  return Object.freeze({ schedule, step, runUntil, snapshot, reset, exportReplay });
+  return Object.freeze({ schedule, step, runUntil, snapshot, getPendingEvents, reset, exportReplay });
 }
 
 export function replaySimulation({ model, scenarioId, recording, eventBudget }) {
