@@ -13,7 +13,7 @@ The application version comes from `package.json`.
 - Canonical curriculum: 20 chapters and 155 topics, with stable IDs and search.
 - Light, dark and system themes; selected lesson and theme saved locally.
 - Responsive shell, sequential lesson navigation, keyboard focus and reduced-motion CSS.
-- Lesson 00.01, “What is a system?”, includes an interactive bank account experiment and knowledge checks. The other 154 lessons are planned.
+- Lesson 00.01, “What is a system?”, includes an interactive bank account experiment and knowledge checks. Lesson 00.02, “Abstraction and decomposition”, explores one payment run at three levels of detail. The other 153 lessons are planned.
 - Legacy capacity and banking playback previews are available through the sidebar.
 - Shared experiment frame and a headless deterministic simulation runtime with a bank account reference fixture.
 

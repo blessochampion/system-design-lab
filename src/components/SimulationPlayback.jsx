@@ -42,10 +42,10 @@ export function SimulationMetrics({ metrics }) {
   );
 }
 
-export function ExecutionHistory({ trace, renderEvent }) {
+export function ExecutionHistory({ trace, renderEvent, title = 'Execution history' }) {
   return (
     <section className="panel">
-      <h3>Execution history</h3>
+      <h3>{title}</h3>
       {trace.length === 0 ? <p>No events processed yet.</p> :
         <ol className="simulation-events simulation-events--history">
           {trace.map((entry) => <li key={entry.step}>{renderEvent(entry.event, entry)}</li>)}

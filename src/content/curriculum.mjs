@@ -1,10 +1,11 @@
 import { whatIsASystem } from './lesson-00-01.mjs';
+import { abstractionAndDecomposition } from './lesson-00-02.mjs';
 
 // Keep these identifiers stable when adding or moving topics.
 const rows = [
   ["00", "The engineering mindset", [
     ["00.01", "What is a system?", whatIsASystem],
-    ["00.02", "Abstraction and decomposition"],
+    ["00.02", "Abstraction and decomposition", abstractionAndDecomposition],
     ["00.03", "Functional and non-functional requirements"],
     ["00.04", "Constraints, invariants and trade-offs"],
   ]],
