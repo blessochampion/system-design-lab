@@ -11,6 +11,7 @@ The engine is dependency-free ESM in `src/engine/`. A scenario defines the initi
 | `simulation.step()` | Process one event. Return `{ event, virtualTime, step, state }` or null when empty. The event includes its insertion sequence. |
 | `simulation.runUntil(until, eventBudget)` | Process eligible events up to the required budget. Return `{ status, trace, snapshot }`. A failed batch also returns `failedEvent` and `error`. |
 | `simulation.snapshot()` | Return `{ virtualTime, step, state, pendingEvents }`, with a count of pending events. |
+| `simulation.getPendingEvents()` | Return an isolated copy of queued events in execution order. |
 | `simulation.reset()` | Restore the initial state, queue, seed, sequence and time. Clear the external input recording. Initialisation runs once per created simulation. |
 | `simulation.exportReplay()` | Return a serialisable recording of the current run, including external inputs still pending. |
 | `replaySimulation({ model, scenarioId, recording, eventBudget })` | Reconstruct the run within the required event budget. Return `{ simulation, trace }`, with a simulation that can continue from the recorded endpoint. |
@@ -69,6 +70,16 @@ console.log(replay.simulation.snapshot().state);
 // { balance: 80, accepted: 1, rejected: 1 }
 ```
 
+## Playback and React
+
+`createPlaybackController(simulation, { schedule, cancel })` takes exclusive ownership of a simulation. It exposes `play`, `pause`, `step`, `reset`, `setSpeed`, `dispose`, `getSnapshot` and `subscribe`. The optional scheduler uses asynchronous one-shot callbacks and cancellable handles. The default uses standard timers. `subscribe` returns an unsubscribe function. Treat the cached view and its trace as read-only.
+
+Playback processes at most one event per callback, with intervals of 2,000, 1,000, 500 or 250 ms at 0.5×, 1×, 2× or 4× respectively. A speed change restarts the pending interval. The engine jumps virtual time across gaps when it commits the next event. Events at the same virtual tick are revealed separately in stable engine order. The bank demo highlights only newly committed history rows and disables the highlight under reduced motion.
+
+The view reports ready, playing, paused, completed or failed. Manual stepping from ready or paused commits one event. Completion and failure stop the timer. Failure retains the trace, pending events and original engine error. The UI offers reset from either terminal state. Reset keeps the selected speed. Disposal cancels playback and releases subscriptions.
+
+`useSimulationPlayback(createSimulation)` connects the controller to React via `useSyncExternalStore` and returns the current view and stable controls. The factory runs on mount and should have no side effects. Use a new component key to apply a different scenario setup. Layout-effect cleanup pauses playback when leaving the experiment and allows StrictMode effect setup to reuse the controller.
+
 ## Limits and extension points
 
-The sorted array and data copying favour simple semantics and isolation for small learning scenarios. Measure representative queue sizes and processing costs before considering a priority queue. Recordings keep all external inputs, and replay executes from the start while collecting the trace. Batch and replay budgets cap the number of transitions per call. Large scenarios may eventually need bounded history, streaming traces or versioned checkpoints. Playback, lesson integration and recording persistence can layer on the headless API.
+The sorted array and data copying favour simple semantics and isolation for small learning scenarios. Measure representative queue sizes and processing costs before considering a priority queue. Recordings keep all external inputs, and replay executes from the start while collecting the trace. Batch and replay budgets cap the number of transitions per call. Large scenarios may eventually need bounded history, streaming traces or versioned checkpoints. Recording persistence and future lessons can layer on the headless API.
