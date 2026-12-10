@@ -3,3 +3,24 @@ test('canonical chapter count and unique lesson IDs',()=>{assert.equal(curriculu
 test('search matches topics and chapters case insensitively',()=>{assert.ok(searchCurriculum('KAFKA').some(c=>c.id==='11'));assert.equal(searchCurriculum('inside a computer')[0].lessons.length,6);assert.equal(searchCurriculum('nonexistent topic').length,0)});
 test('invalid or unavailable storage falls back safely',()=>{assert.deepEqual(decodePreferences('bad'),{theme:'system',lesson:'00.01'});assert.equal(decodePreferences('{"theme":"bad"}').theme,'system');assert.equal(loadPreferences(null).theme,'system');assert.equal(savePreferences(null,{}),false)});
 test('preferences persist',()=>{let raw;const storage={setItem:(k,v)=>raw=v,getItem:()=>raw};assert.equal(savePreferences(storage,{theme:'dark',lesson:'01.02'}),true);assert.deepEqual(loadPreferences(storage),{theme:'dark',lesson:'01.02'})});
+
+test('all 155 canonical IDs still match the documented titles', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const outline = await readFile(new URL('../../CURRICULUM.md', import.meta.url), 'utf8');
+  const documented = [...outline.matchAll(/^- (\d{2}\.\d{2}) (.+)$/gm)]
+    .map(([, id, title]) => ({ id, title }));
+  assert.equal(documented.length, 155);
+  assert.deepEqual(lessons.map(({ id, title }) => ({ id, title })), documented);
+  for (const chapter of curriculum) {
+    assert.ok(chapter.lessons.every(({ id }) => id.startsWith(chapter.id + '.')));
+  }
+});
+
+test('unknown lesson IDs fall back without discarding a valid theme', () => {
+  for (const lesson of ['99.99', '', ' 01.02 ', 102, null]) {
+    const raw = JSON.stringify({ theme: 'dark', lesson });
+    assert.deepEqual(loadPreferences({ getItem: () => raw }), { theme: 'dark', lesson: '00.01' });
+  }
+  assert.deepEqual(decodePreferences('{"theme":"invalid","lesson":"01.02"}'),
+    { theme: 'system', lesson: '01.02' });
+});
