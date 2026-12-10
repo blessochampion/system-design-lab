@@ -1,6 +1,6 @@
 # System Design Lab · v0.2
 
-An open-source-oriented, local-first learning workspace for understanding how systems work, fail and evolve. The project is not yet published or licensed for public redistribution; license choices are pending owner approval.
+An open-source-oriented, local-first learning workspace for understanding how systems work, fail and evolve. Public redistribution terms and licensing await owner approval.
 
 ## Start locally
 
@@ -12,15 +12,17 @@ Use Node 20.19+ or 22.12+ (supported LTS recommended) and npm. From the project 
 - Light, dark and system themes; selected lesson and theme saved locally.
 - Responsive shell, sequential lesson navigation, keyboard focus and reduced-motion CSS.
 - Legacy capacity experiment preserved as an optional preview; no canonical lessons marked complete.
-- Shared experiment frame and initial TypeScript model contracts (not a runtime).
+- Shared experiment frame and a headless deterministic simulation runtime with a bank account reference fixture.
 
 ## Layout
 
-`src/content/` holds the curriculum and preferences; `src/components/` contains reusable UI; `src/lessons/` holds experiment views; `src/engine/` holds proposed simulation interfaces. The existing pure capacity model and its tests remain in `src/simulation.mjs` and `src/simulation.test.mjs`.
+`src/content/` holds the curriculum and preferences; `src/components/` contains reusable UI; `src/lessons/` holds experiment views; `src/engine/` holds the headless runtime and model contracts. The existing pure capacity model and its tests remain in `src/simulation.mjs` and `src/simulation.test.mjs`.
+
+See the [simulation engine architecture](docs/architecture/simulation-engine.md) for the API and a runnable replay example.
 
 ## Checks
 
-`npm test` uses Node's built-in test runner. `npm run build` builds the frontend after installing dependencies. The initial contracts can be checked with `tsc --noEmit --strict src/engine/contracts.ts` if TypeScript is already installed. Frontend remains JSX for this milestone; migration to TypeScript is incremental.
+`npm test` uses Node's built-in test runner. `npm run build` builds the frontend after installing dependencies. The model contracts can be checked with `tsc --noEmit --strict src/engine/contracts.ts` if TypeScript is already installed. Frontend remains JSX for this milestone; migration to TypeScript is incremental.
 
 Use the tracked `package-lock.json` with `npm ci` for reproducible installs. The pull-request workflow runs the install, tests and production build on Node 24.
 
