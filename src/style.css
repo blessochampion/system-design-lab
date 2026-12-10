@@ -109,3 +109,50 @@
   .account-flow { grid-template-columns: 1fr; }
   .account-arrow::before { content: "↓"; }
 }
+
+.payment-demo input[inputmode="decimal"] { width: 9rem; }
+.payment-perspectives {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-inline-size: 0;
+  margin: 0 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.payment-perspectives legend { font-weight: 700; }
+.payment-diagram { margin: 0; }
+.payment-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 3fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.payment-arrow { color: var(--accent); font-weight: 700; text-align: center; }
+.payment-arrow::before { content: "→"; }
+.payment-boundary { padding: 10px; border: 2px dashed var(--line); border-radius: 10px; }
+.payment-boundary > p { margin: 5px 0 0; }
+.payment-components { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; margin: 8px 0 0; list-style: none; }
+.payment-node {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--node);
+  overflow-wrap: anywhere;
+  transition: background-color 180ms ease-out, border-color 180ms ease-out;
+}
+.payment-node p { margin: 5px 0 8px; }
+.payment-node[data-status="queued"], .payment-node[data-status="committed"] { border-color: var(--accent); }
+.payment-node[data-status="committed"] { background: var(--active); }
+.payment-node[data-status="declined"] { border-color: currentColor; }
+.payment-node small { font-weight: 700; }
+.payment-detail { margin-top: 10px; }
+.payment-detail code { overflow-wrap: anywhere; }
+.payment-status, .receipt-result { border-inline-start: 3px solid var(--accent); padding-inline-start: 10px; }
+@media (max-width: 760px), (min-width: 901px) and (max-width: 1130px) {
+  .payment-flow { grid-template-columns: 1fr; }
+  .payment-arrow::before { content: "↓"; }
+}
+@media (max-width: 540px) {
+  .payment-components { grid-template-columns: 1fr; }
+}
