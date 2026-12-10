@@ -23,6 +23,12 @@ function requireScenarioId(scenarioId) {
   }
 }
 
+function requireEventBudget(eventBudget) {
+  if (!Number.isSafeInteger(eventBudget) || eventBudget < 0) {
+    throw new RangeError('Expected a non-negative safe-integer event budget');
+  }
+}
+
 export function createSimulation({ model, scenarioId, config = null, seed = 0, initialEvents = [] }) {
   requireScenarioId(scenarioId);
   validateSeed(seed);
@@ -121,12 +127,16 @@ export function createSimulation({ model, scenarioId, config = null, seed = 0, i
   function runUntil(until, eventBudget) {
     requireIdle();
     requireTimestamp(until, virtualTime);
-    if (!Number.isSafeInteger(eventBudget) || eventBudget < 0) {
-      throw new RangeError('Expected a non-negative safe-integer event budget');
-    }
+    requireEventBudget(eventBudget);
     const trace = [];
     while (trace.length < eventBudget && queue.length > 0 && queue[0].at <= until) {
-      trace.push(step());
+      let entry;
+      try {
+        entry = step();
+      } catch (error) {
+        return { status: 'failed', trace, snapshot: snapshot(), failedEvent: copyData(queue[0]), error };
+      }
+      trace.push(entry);
     }
     const status = queue.length === 0 ? 'empty' :
       queue[0].at <= until ? 'budget-exhausted' : 'boundary';
@@ -145,13 +155,20 @@ export function createSimulation({ model, scenarioId, config = null, seed = 0, i
   return Object.freeze({ schedule, step, runUntil, snapshot, reset, exportReplay });
 }
 
-export function replaySimulation({ model, scenarioId, recording }) {
+export function replaySimulation({ model, scenarioId, recording, eventBudget }) {
+  requireEventBudget(eventBudget);
+  const finalStep = recording && Object.getOwnPropertyDescriptor(recording, 'finalStep')?.value;
+  if (!Number.isSafeInteger(finalStep) || Object.is(finalStep, -0) || finalStep < 0) {
+    throw new RangeError('Expected a non-negative safe-integer replay final step');
+  }
+  if (finalStep > eventBudget) {
+    throw new RangeError('Replay final step exceeds the event budget');
+  }
   const data = copyData(recording);
   if (data.version !== REPLAY_VERSION || data.randomVersion !== RANDOM_VERSION ||
       data.scenarioId !== scenarioId) {
     throw new Error('Incompatible replay version or scenario revision');
   }
-  requireTimestamp(data.finalStep);
   if (!Array.isArray(data.inputs)) throw new TypeError('Expected a replay input array');
 
   const simulation = createSimulation({
@@ -161,7 +178,7 @@ export function replaySimulation({ model, scenarioId, recording }) {
 
   function advanceTo(step) {
     requireTimestamp(step, trace.length);
-    if (step > data.finalStep) throw new RangeError('Replay input follows the final step');
+    if (step > finalStep) throw new RangeError('Replay input follows the final step');
     while (trace.length < step) {
       const entry = simulation.step();
       if (entry === null) throw new Error('Replay ended before the recorded step');
@@ -173,6 +190,6 @@ export function replaySimulation({ model, scenarioId, recording }) {
     advanceTo(afterStep);
     simulation.schedule(at, payload);
   }
-  advanceTo(data.finalStep);
+  advanceTo(finalStep);
   return { simulation, trace };
 }

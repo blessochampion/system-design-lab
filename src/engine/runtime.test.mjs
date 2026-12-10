@@ -132,19 +132,34 @@ test('a thrown transition and an invalid follow-up both roll back state, queue a
   assert.equal(simulation.step(), null);
 });
 
-test('a batch commits earlier events before propagating a transition failure', () => {
+test('a failed batch returns its committed trace, original error and isolated failed event', () => {
+  const failure = new Error('failed');
   const simulation = create({
     model: {
       initialise: () => 0,
       transition(state, event) {
-        if (event === 'fail') throw new Error('failed');
+        if (event.fail) throw failure;
         return { state: state + 1 };
       },
     },
-    initialEvents: [{ at: 1, payload: 'ok' }, { at: 2, payload: 'fail' }],
+    initialEvents: [{ at: 1, payload: { fail: false } }, { at: 2, payload: { fail: true } }],
   });
-  assert.throws(() => simulation.runUntil(2, 2), /failed/);
-  assert.deepEqual(simulation.snapshot(), { virtualTime: 1, step: 1, state: 1, pendingEvents: 1 });
+  const batch = simulation.runUntil(2, 2);
+  assert.equal(batch.status, 'failed');
+  assert.equal(batch.error, failure);
+  assert.deepEqual(batch.trace, [{
+    event: { at: 1, sequence: 0, payload: { fail: false } }, virtualTime: 1, step: 1, state: 1,
+  }]);
+  assert.deepEqual(batch.failedEvent, { at: 2, sequence: 1, payload: { fail: true } });
+  assert.deepEqual(batch.snapshot, { virtualTime: 1, step: 1, state: 1, pendingEvents: 1 });
+  batch.failedEvent.payload.fail = false;
+  assert.throws(() => simulation.step(), (error) => error === failure);
+  assert.deepEqual(simulation.snapshot(), batch.snapshot);
+
+  const retry = simulation.runUntil(2, 1);
+  assert.equal(retry.status, 'failed');
+  assert.deepEqual(retry.trace, []);
+  assert.deepEqual(retry.failedEvent, { at: 2, sequence: 1, payload: { fail: true } });
 });
 
 test('isolates config, queued payloads, model results, traces, snapshots and replay data', () => {
@@ -223,12 +238,12 @@ test('bank scenario replay preserves external input positions around generated e
 
   stepped.schedule(6, { type: 'withdraw', amount: 80 });
   const recording = JSON.parse(JSON.stringify(stepped.exportReplay()));
-  const replayed = replaySimulation({ ...options, recording });
+  const replayed = replaySimulation({ ...options, recording, eventBudget: trace.length });
   assert.deepEqual(replayed.trace, trace);
   assert.deepEqual(replayed.simulation.snapshot(), stepped.snapshot());
   assert.deepEqual(replayed.simulation.exportReplay(), recording);
   assert.deepEqual(replayed.simulation.step(), stepped.step());
-  assert.throws(() => replaySimulation({ ...options, recording: { ...recording, randomVersion: 'other' } }),
+  assert.throws(() => replaySimulation({ ...options, eventBudget: trace.length, recording: { ...recording, randomVersion: 'other' } }),
     /Incompatible replay/);
   stepped.reset();
   assert.deepEqual(stepped.step(), trace[0]);
@@ -239,4 +254,48 @@ test('bank scenario replay preserves external input positions around generated e
   });
   assert.deepEqual(depositFirst.runUntil(4, 4).snapshot.state,
     { balance: 10, accepted: 2, rejected: 0 });
+});
+
+test('replay requires a valid budget and final step, and rejects oversized recordings before model work', () => {
+  const recording = create().exportReplay();
+  let initialisations = 0;
+  const options = {
+    scenarioId: 'test-v1',
+    model: {
+      ...model,
+      initialise(config) {
+        initialisations += 1;
+        return model.initialise(config);
+      },
+    },
+    recording,
+  };
+  for (const eventBudget of [undefined, -1, 1.5, Infinity, Number.MAX_SAFE_INTEGER + 1, '1']) {
+    assert.throws(() => replaySimulation({ ...options, eventBudget }), /event budget/);
+  }
+  for (const finalStep of [undefined, -1, 0.5, Number.MAX_SAFE_INTEGER + 1, '1']) {
+    assert.throws(() => replaySimulation({
+      ...options, eventBudget: 1, recording: { ...recording, finalStep },
+    }), /replay final step/);
+  }
+  for (const finalStep of [2, Number.MAX_SAFE_INTEGER]) {
+    assert.throws(() => replaySimulation({
+      ...options, eventBudget: 1, recording: { ...recording, finalStep },
+    }), /exceeds the event budget/);
+  }
+  assert.equal(initialisations, 0);
+});
+
+test('replay accepts exact and zero budgets, preserving pending input at the boundary', () => {
+  const simulation = create();
+  simulation.schedule(1, { label: 'first' });
+  const options = { model, scenarioId: 'test-v1' };
+  const empty = replaySimulation({ ...options, recording: simulation.exportReplay(), eventBudget: 0 });
+  assert.deepEqual(empty.trace, []);
+  assert.deepEqual(empty.simulation.snapshot(), simulation.snapshot());
+
+  const first = simulation.step();
+  const recording = simulation.exportReplay();
+  assert.throws(() => replaySimulation({ ...options, recording, eventBudget: 0 }), RangeError);
+  assert.deepEqual(replaySimulation({ ...options, recording, eventBudget: 1 }).trace, [first]);
 });
