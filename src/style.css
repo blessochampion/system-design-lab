@@ -42,3 +42,39 @@
   from { background-color: var(--active); }
   to { background-color: transparent; }
 }
+
+.lesson-content { max-width: 960px; }
+.lesson-section h2, .lesson-section h3 { margin-top: 0; }
+.lesson-section h3:not(:first-child) { margin-top: 22px; }
+.lesson-section a { color: var(--accent); overflow-wrap: anywhere; }
+.lesson-section li + li { margin-top: 6px; }
+.lesson-question {
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 18px 0;
+}
+.lesson-question legend { font-weight: 700; }
+.lesson-question label { display: block; margin-bottom: 8px; }
+.account-safeguard { display: block; margin-top: 14px; }
+.account-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+}
+.account-flow li { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--node); }
+.account-flow li > div { margin-top: 5px; overflow-wrap: anywhere; }
+.account-result {
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: 12px;
+  animation: simulation-commit 450ms ease-out;
+}
+.account-lesson input[name="amount"] { width: 8rem; }
+@media (max-width: 800px) {
+  .account-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .account-flow { grid-template-columns: 1fr; }
+}

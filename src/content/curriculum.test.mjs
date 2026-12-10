@@ -24,3 +24,12 @@ test('unknown lesson IDs fall back without discarding a valid theme', () => {
   assert.deepEqual(decodePreferences('{"theme":"invalid","lesson":"01.02"}'),
     { theme: 'system', lesson: '01.02' });
 });
+
+test('00.01 includes objectives and consulted references and remaining lessons stay planned', () => {
+  const lesson = findLesson('00.01');
+  assert.equal(lesson.status, 'ready');
+  assert.ok(lesson.objectives.length >= 4);
+  assert.ok(lesson.sources.length >= 2);
+  assert.ok(lesson.sources.every(({ title, url }) => title && new URL(url).protocol === 'https:'));
+  assert.ok(lessons.filter(({ id }) => id !== lesson.id).every(({ status }) => status === 'planned'));
+});

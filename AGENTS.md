@@ -4,7 +4,7 @@
 
 System Design Lab is a local-first educational platform that teaches system design from first principles. The learning path progresses from computer fundamentals to distributed systems. Explain the mechanism in beginner-friendly terms and give experienced readers a way to inspect the model, its assumptions and its limits. Prefer small, state-driven experiments that help learners understand, predict, experiment, explain and apply.
 
-The v0.2 shell exposes 20 chapters and 155 planned topics. The capacity playground is a legacy preview with a one-second batch model. `src/engine/contracts.ts` describes the model and snapshot interfaces for the headless runtime. Public contribution and redistribution terms await owner approval. Follow [CONTRIBUTING.md](CONTRIBUTING.md) and use original explanations and assets with appropriate attribution.
+The curriculum exposes 20 chapters and 155 topics. Lesson 00.01 is ready. The capacity playground is a legacy preview with a one-second batch model. `src/engine/contracts.ts` describes the model and snapshot interfaces for the headless runtime. Public contribution and redistribution terms await owner approval. Follow [CONTRIBUTING.md](CONTRIBUTING.md) and use original explanations and assets with appropriate attribution.
 
 ## Repository map
 

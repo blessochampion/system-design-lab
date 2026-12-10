@@ -97,6 +97,16 @@ export function createPlaybackController(simulation, {
     advance('paused');
   }
 
+  function scheduleInput(at, payload) {
+    if (disposed || view.status === 'failed') {
+      throw new Error('Cannot schedule input on a failed or disposed controller');
+    }
+    const sequence = simulation.schedule(at, payload);
+    const status = view.status === 'completed' ? 'paused' : view.status;
+    publish(readView(status, simulation.snapshot()));
+    return sequence;
+  }
+
   function reset() {
     if (disposed) return;
     clearTimer();
@@ -130,6 +140,6 @@ export function createPlaybackController(simulation, {
 
   view = Object.freeze(readView('ready', simulation.snapshot()));
   return Object.freeze({
-    getSnapshot: () => view, subscribe, play, pause, step, reset, setSpeed, dispose,
+    getSnapshot: () => view, subscribe, play, pause, step, scheduleInput, reset, setSpeed, dispose,
   });
 }

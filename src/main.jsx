@@ -6,7 +6,10 @@ import { loadPreferences, savePreferences } from './content/preferences.mjs';
 import ExperimentFrame from './components/ExperimentFrame.jsx';
 import CapacityPreview from './lessons/CapacityPreview.jsx';
 import BankAccountPlayground from './lessons/BankAccountPlayground.jsx';
+import WhatIsASystem from './lessons/what-is-a-system/WhatIsASystem.jsx';
 import './style.css';
+
+const lessonViews = { '00.01': WhatIsASystem };
 
 function storage() {
   try {
@@ -24,6 +27,7 @@ function App() {
   const [preview, setPreview] = useState(null);
   const main = useRef(null);
   const selected = findLesson(prefs.lesson);
+  const Lesson = selected.status === 'ready' ? lessonViews[selected.id] : null;
   const index = lessons.indexOf(selected);
   const chapter = curriculum.find(({ id }) => id === selected.id.split('.')[0]);
   const matches = searchCurriculum(search);
@@ -106,23 +110,27 @@ function App() {
               <p className="eyebrow">CHAPTER {chapter.id} / {selected.id}</p>
               <h1>{selected.title}</h1>
               <p className="intro">{chapter.title} · Lesson {index + 1} of {lessons.length}</p>
-              <section className="panel">
-                <p className="eyebrow">PLANNED LESSON</p>
-                <h2>Coming in a future chapter update</h2>
-                <p>We're building the curriculum in order. This page reserves the lesson's place in the learning path; content and experiments are not yet implemented.</p>
-                <p className="note">No lesson completion is recorded until the lesson is ready.</p>
-              </section>
-              <section className="panel">
-                <h2>How you will learn</h2>
-                <div className="learning-flow">{['Understand', 'Predict', 'Experiment', 'Explain', 'Apply'].map((stage, position) =>
-                  <div key={stage}><small>0{position + 1}</small><strong>{stage}</strong></div>)}</div>
-              </section>
+              {Lesson ? <Lesson key={selected.id} lesson={selected} /> : (
+                <>
+                  <section className="panel">
+                    <p className="eyebrow">PLANNED LESSON</p>
+                    <h2>Coming in a future chapter update</h2>
+                    <p>We're building the curriculum in order. This page reserves the lesson's place in the learning path; content and experiments are not yet implemented.</p>
+                    <p className="note">No lesson completion is recorded until the lesson is ready.</p>
+                  </section>
+                  <section className="panel">
+                    <h2>How you will learn</h2>
+                    <div className="learning-flow">{['Understand', 'Predict', 'Experiment', 'Explain', 'Apply'].map((stage, position) =>
+                      <div key={stage}><small>0{position + 1}</small><strong>{stage}</strong></div>)}</div>
+                  </section>
+                </>
+              )}
               <div className="lesson-footer">
                 <button disabled={index === 0} onClick={() => navigate(lessons[index - 1].id)}>← Previous</button>
                 <button disabled={index === lessons.length - 1} onClick={() => navigate(lessons[index + 1].id)}>Next →</button>
               </div>
             </>}
-          <footer>System Design Lab · Local-first · Foundation release</footer>
+          <footer>System Design Lab · Local-first</footer>
         </main>
       </div>
     </>

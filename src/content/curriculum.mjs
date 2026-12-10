@@ -1,7 +1,9 @@
+import { whatIsASystem } from './lesson-00-01.mjs';
+
 // Keep these identifiers stable when adding or moving topics.
 const rows = [
   ["00", "The engineering mindset", [
-    ["00.01", "What is a system?"],
+    ["00.01", "What is a system?", whatIsASystem],
     ["00.02", "Abstraction and decomposition"],
     ["00.03", "Functional and non-functional requirements"],
     ["00.04", "Constraints, invariants and trade-offs"],
@@ -200,8 +202,8 @@ const rows = [
 export const curriculum = rows.map(([id, title, topics]) => ({
   id,
   title,
-  lessons: topics.map(([lessonId, lessonTitle]) => ({
-    id: lessonId, title: lessonTitle, status: 'planned',
+  lessons: topics.map(([lessonId, lessonTitle, details]) => ({
+    id: lessonId, title: lessonTitle, status: 'planned', ...details,
   })),
 }));
 export const lessons = curriculum.flatMap((chapter) => chapter.lessons);
