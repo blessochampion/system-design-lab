@@ -75,6 +75,7 @@ export interface SimulationRuntime<State, Event, Config> {
   step(): SimulationTraceEntry<State, Event> | null;
   runUntil(until: number, eventBudget: number): BatchResult<State, Event>;
   snapshot(): SimulationSnapshot<State>;
+  getPendingEvents(): ScheduledEvent<Event>[];
   reset(): void;
   exportReplay(): ReplayRecording<Event, Config>;
 }
