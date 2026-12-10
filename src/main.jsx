@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { version } from '../package.json';
 import { curriculum, lessons, findLesson, searchCurriculum } from './content/curriculum.mjs';
@@ -6,10 +6,10 @@ import { loadPreferences, savePreferences } from './content/preferences.mjs';
 import ExperimentFrame from './components/ExperimentFrame.jsx';
 import CapacityPreview from './lessons/CapacityPreview.jsx';
 import BankAccountPlayground from './lessons/BankAccountPlayground.jsx';
-import WhatIsASystem from './lessons/what-is-a-system/WhatIsASystem.jsx';
+import { lessonRenderers } from './lessons/lesson-renderers.mjs';
 import './style.css';
 
-const lessonViews = { '00.01': WhatIsASystem };
+const lessonViews = Object.fromEntries(Object.entries(lessonRenderers).map(([id, load]) => [id, lazy(load)]));
 
 function storage() {
   try {
@@ -110,7 +110,11 @@ function App() {
               <p className="eyebrow">CHAPTER {chapter.id} / {selected.id}</p>
               <h1>{selected.title}</h1>
               <p className="intro">{chapter.title} · Lesson {index + 1} of {lessons.length}</p>
-              {Lesson ? <Lesson key={selected.id} lesson={selected} /> : (
+              {Lesson ? (
+                <Suspense fallback={<p role="status">Loading lesson…</p>}>
+                  <Lesson key={selected.id} lesson={selected} />
+                </Suspense>
+              ) : (
                 <>
                   <section className="panel">
                     <p className="eyebrow">PLANNED LESSON</p>

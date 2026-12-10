@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSimulation, replaySimulation } from '../../engine/runtime.mjs';
 import { createPlaybackController } from '../../playback/controller.mjs';
+import { getAccountDiagram } from './account-presentation.mjs';
 import { ACCOUNT_SCENARIO, lessonAccount, parseAmount } from './account-model.mjs';
 
 const options = { scenarioId: ACCOUNT_SCENARIO, model: lessonAccount };
@@ -94,4 +95,54 @@ test('controller schedules owned inputs, reopens completed runs, and preserves r
   assert.deepEqual(controls.getSnapshot().trace, first.trace.slice(0, 2));
   controls.dispose();
   assert.throws(() => controls.scheduleInput(2, transaction()), /disposed/);
+});
+
+
+test('the diagram separates queued, received and committed events, and tracks the committed balance', () => {
+  const controls = createPlaybackController(createSimulation(options));
+  const diagram = () => getAccountDiagram(controls.getSnapshot());
+  assert.equal(diagram().stage, 'idle');
+  assert.equal(diagram().invariantHolds, true);
+
+  controls.scheduleInput(1, transaction({ enforceNonNegative: false }));
+  assert.equal(diagram().stage, 'queued');
+  assert.equal(diagram().invariantHolds, true);
+  controls.step();
+  assert.equal(diagram().stage, 'received');
+  assert.equal(diagram().balance, 1000);
+  assert.equal(diagram().output, null);
+  controls.step();
+  assert.equal(diagram().stage, 'committed');
+  assert.equal(diagram().output.outcome, 'accepted');
+  assert.equal(diagram().invariantHolds, false);
+
+  controls.scheduleInput(2, transaction({ amount: 1, enforceNonNegative: true }));
+  assert.equal(diagram().stage, 'queued');
+  assert.equal(diagram().output, null);
+  assert.equal(diagram().invariantHolds, false);
+  controls.step();
+  assert.equal(diagram().stage, 'received');
+  assert.equal(diagram().invariantHolds, false);
+  controls.step();
+  assert.equal(diagram().stage, 'committed');
+  assert.equal(diagram().output.outcome, 'rejected');
+  assert.equal(diagram().balance, -200);
+  assert.equal(diagram().invariantHolds, false);
+
+  controls.reset();
+  assert.equal(diagram().stage, 'idle');
+  assert.equal(diagram().balance, 1000);
+  assert.equal(diagram().invariantHolds, true);
+});
+
+test('the same amount converts identically while repeated withdrawals use the changed balance', () => {
+  const simulation = createSimulation(options);
+  const input = '6.00';
+  const rows = [1, 2].map((tick) => {
+    const pence = parseAmount(input);
+    simulation.schedule(tick, transaction({ amount: pence }));
+    const { snapshot } = simulation.runUntil(tick, 2);
+    return [pence, snapshot.state.output.outcome, snapshot.state.balance];
+  });
+  assert.deepEqual(rows, [[600, 'accepted', 400], [600, 'rejected', 400]]);
 });

@@ -57,24 +57,55 @@
 .lesson-question legend { font-weight: 700; }
 .lesson-question label { display: block; margin-bottom: 8px; }
 .account-safeguard { display: block; margin-top: 14px; }
+.account-diagram { margin: 0; }
+.account-diagram figcaption { font-weight: 700; margin-bottom: 10px; }
 .account-flow {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  list-style: none;
-  padding: 0;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 2fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
 }
-.account-flow li { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--node); }
-.account-flow li > div { margin-top: 5px; overflow-wrap: anywhere; }
+.account-boundary {
+  min-width: 0;
+  padding: 10px;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+}
+.account-boundary-label { display: block; margin-bottom: 8px; color: var(--muted); }
+.account-internal { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.account-node {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--node);
+  overflow-wrap: anywhere;
+  transition: background-color 180ms ease-out, border-color 180ms ease-out;
+}
+.account-node > div { margin-top: 5px; }
+.account-node[aria-current="step"],
+.account-diagram[data-stage="committed"] .account-state {
+  background: var(--active);
+  border-color: var(--accent);
+}
+.account-arrow, .account-internal-arrow { color: var(--accent); font-weight: 700; text-align: center; }
+.account-arrow::before { content: "→"; }
+.account-invariant {
+  margin: 12px 0;
+  padding: 8px 12px;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--node);
+}
+.account-invariant[data-holds="false"] { border-inline-start-color: currentColor; }
+.account-comparison { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.account-comparison h3, .account-comparison p { margin-top: 0; }
+.account-comparison ol:empty { margin: 0; }
 .account-result {
   border-inline-start: 3px solid var(--accent);
   padding-inline-start: 12px;
   animation: simulation-commit 450ms ease-out;
 }
 .account-lesson input[name="amount"] { width: 8rem; }
-@media (max-width: 800px) {
-  .account-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 420px) {
+@media (max-width: 760px), (min-width: 901px) and (max-width: 1130px) {
   .account-flow { grid-template-columns: 1fr; }
+  .account-arrow::before { content: "↓"; }
 }

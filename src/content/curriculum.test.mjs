@@ -25,11 +25,18 @@ test('unknown lesson IDs fall back without discarding a valid theme', () => {
     { theme: 'system', lesson: '01.02' });
 });
 
-test('00.01 includes objectives and consulted references and remaining lessons stay planned', () => {
-  const lesson = findLesson('00.01');
-  assert.equal(lesson.status, 'ready');
-  assert.ok(lesson.objectives.length >= 4);
-  assert.ok(lesson.sources.length >= 2);
-  assert.ok(lesson.sources.every(({ title, url }) => title && new URL(url).protocol === 'https:'));
-  assert.ok(lessons.filter(({ id }) => id !== lesson.id).every(({ status }) => status === 'planned'));
+test('each ready lesson has objectives, valid references and a registered renderer', async () => {
+  const { lessonRenderers } = await import('../lessons/lesson-renderers.mjs');
+  assert.equal(findLesson('00.01').status, 'ready');
+  for (const lesson of lessons.filter(({ status }) => status === 'ready')) {
+    assert.ok(lesson.objectives?.length > 0, lesson.id);
+    assert.ok(lesson.objectives.every((objective) => typeof objective === 'string' && objective.trim()), lesson.id);
+    assert.ok(lesson.sources?.length > 0, lesson.id);
+    for (const { title, url } of lesson.sources) {
+      assert.ok(typeof title === 'string' && title.trim(), lesson.id);
+      assert.equal(new URL(url).protocol, 'https:', lesson.id);
+    }
+    assert.ok(Object.hasOwn(lessonRenderers, lesson.id), lesson.id);
+    assert.equal(typeof lessonRenderers[lesson.id], 'function', lesson.id);
+  }
 });

@@ -2,6 +2,7 @@ import React from 'react';
 import { KnowledgeCheck, LessonContent, LessonSection } from '../../components/LessonContent.jsx';
 import { systemQuestions } from '../../content/lesson-00-01.mjs';
 import AccountExperiment from './AccountExperiment.jsx';
+import RepeatedInputComparison from './RepeatedInputComparison.jsx';
 
 export default function WhatIsASystem({ lesson }) {
   return (
@@ -52,6 +53,7 @@ export default function WhatIsASystem({ lesson }) {
           It can convert £12.00 to 1,200 pence using just that input. An engineer can give different
           components different responsibilities. For example, a request handler can keep no local
           session history while a separate store holds the account’s durable state.</p>
+        <RepeatedInputComparison />
         <h3>Model assumptions</h3>
         <p>This is a single in-memory account with one request processed at a time. The standard
           rules prohibit overdrafts. A negative balance in the failure experiment represents a broken
