@@ -1,28 +1,51 @@
 export const PLAYBACK_SPEEDS = Object.freeze([0.5, 1, 2, 4]);
 
+function freezeData(value) {
+  if (value !== null && typeof value === 'object') {
+    for (const child of Object.values(value)) freezeData(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+function describeError(error) {
+  try {
+    return String(error instanceof Error ? error.message : error);
+  } catch {
+    return 'Unknown simulation error';
+  }
+}
+
 // Timers are one-shot and asynchronous, like setTimeout. The controller owns
-// the simulation for its lifetime. Subscribers read the cached view as read-only.
+// the simulation for its lifetime and publishes immutable views.
 export function createPlaybackController(simulation, {
   schedule = (callback, delay) => setTimeout(callback, delay),
   cancel = (handle) => clearTimeout(handle),
 } = {}) {
   const listeners = new Set();
   let speed = 1;
-  let trace = [];
+  let trace = Object.freeze([]);
   let disposed = false;
   let timer = null;
   let view;
 
   function readView(status, snapshot, failure = null) {
     return {
-      status, speed, snapshot, trace, failure,
-      pending: simulation.getPendingEvents(),
+      status, speed, snapshot: freezeData(snapshot), trace, failure,
+      pending: freezeData(simulation.getPendingEvents()),
     };
   }
 
   function publish(next) {
-    view = next;
-    for (const listener of listeners) listener();
+    view = Object.freeze(next);
+    queueTimer();
+    for (const listener of listeners) {
+      try {
+        listener();
+      } catch (error) {
+        console.error('Playback subscriber failed', error);
+      }
+    }
   }
 
   function clearTimer() {
@@ -40,15 +63,19 @@ export function createPlaybackController(simulation, {
       if (timer !== ticket) return;
       timer = null;
       advance('playing');
-      queueTimer();
     }, 1000 / speed);
   }
 
   function advance(nextStatus) {
     const result = simulation.runUntil(Number.MAX_SAFE_INTEGER, 1);
-    if (result.trace.length) trace = [...trace, ...result.trace];
+    if (result.trace.length) {
+      trace = Object.freeze([...trace, ...result.trace.map(freezeData)]);
+    }
     if (result.status === 'failed') {
-      publish(readView('failed', result.snapshot, { event: result.failedEvent, error: result.error }));
+      const failure = Object.freeze({
+        event: freezeData(result.failedEvent), message: describeError(result.error),
+      });
+      publish(readView('failed', result.snapshot, failure));
     } else {
       publish(readView(result.status === 'empty' ? 'completed' : nextStatus, result.snapshot));
     }
@@ -57,7 +84,6 @@ export function createPlaybackController(simulation, {
   function play() {
     if (disposed || (view.status !== 'ready' && view.status !== 'paused')) return;
     publish({ ...view, status: 'playing' });
-    queueTimer();
   }
 
   function pause() {
@@ -75,7 +101,7 @@ export function createPlaybackController(simulation, {
     if (disposed) return;
     clearTimer();
     simulation.reset();
-    trace = [];
+    trace = Object.freeze([]);
     publish(readView('ready', simulation.snapshot()));
   }
 
@@ -86,14 +112,13 @@ export function createPlaybackController(simulation, {
     clearTimer();
     speed = value;
     publish({ ...view, speed });
-    queueTimer();
   }
 
   function dispose() {
     if (disposed) return;
     clearTimer();
     disposed = true;
-    if (view.status === 'playing') view = { ...view, status: 'paused' };
+    if (view.status === 'playing') view = Object.freeze({ ...view, status: 'paused' });
     listeners.clear();
   }
 
@@ -103,7 +128,7 @@ export function createPlaybackController(simulation, {
     return () => { listeners.delete(listener); };
   }
 
-  view = readView('ready', simulation.snapshot());
+  view = Object.freeze(readView('ready', simulation.snapshot()));
   return Object.freeze({
     getSnapshot: () => view, subscribe, play, pause, step, reset, setSpeed, dispose,
   });

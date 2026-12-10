@@ -63,7 +63,7 @@ export function SimulationFeedback({ status, failure, describeEvent }) {
       {failure && (
         <p role="alert" className="simulation-error">
           {describeEvent(failure.event)} failed.{' '}
-          {failure.error instanceof Error ? failure.error.message : String(failure.error)}.{' '}
+          {failure.message}.{' '}
           The event is still pending. Reset the simulation or change the setup.
         </p>
       )}

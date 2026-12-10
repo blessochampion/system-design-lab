@@ -149,7 +149,9 @@ test('reports failure and retains the prior commit, trace, and failed pending ev
   assert.equal(view.snapshot.virtualTime, 1);
   assert.equal(view.snapshot.state.balance, Number.MAX_SAFE_INTEGER - 1);
   assert.equal(view.pending[0].sequence, view.failure.event.sequence);
-  assert.ok(view.failure.error instanceof RangeError);
+  assert.match(view.failure.message, /Expected integer minor units/);
+  assert.throws(() => { view.failure.message = 'changed'; }, TypeError);
+  assert.throws(() => { view.failure.event.payload.amount = 0; }, TypeError);
   assert.equal(tasks.size, 0);
   controller.reset();
   assert.equal(controller.getSnapshot().failure, null);
@@ -204,4 +206,50 @@ test('pending queue inspection returns isolated values in engine order', () => {
   pending.pop();
   assert.equal(simulation.getPendingEvents().length, 2);
   assert.equal(simulation.step().state.balance, 80);
+});
+
+test('cached views are deeply immutable and keep stable references between updates', () => {
+  const { controller } = setup();
+  const initial = controller.getSnapshot();
+  assert.equal(controller.getSnapshot(), initial);
+  assert.throws(() => { initial.status = 'playing'; }, TypeError);
+  assert.throws(() => { initial.snapshot.state.balance = 0; }, TypeError);
+  assert.throws(() => { initial.pending.pop(); }, TypeError);
+  assert.throws(() => { initial.pending[0].payload.amount = 0; }, TypeError);
+
+  controller.step();
+  const first = controller.getSnapshot();
+  assert.equal(controller.getSnapshot(), first);
+  assert.notEqual(first, initial);
+  assert.equal(initial.trace.length, 0);
+  assert.equal(initial.pending[0].payload.type, 'withdraw');
+  assert.throws(() => { first.trace.pop(); }, TypeError);
+  assert.throws(() => { first.trace[0].event.payload.amount = 0; }, TypeError);
+  assert.throws(() => { first.trace[0].state.balance = 0; }, TypeError);
+  controller.step();
+  assert.equal(first.trace.length, 1);
+  assert.equal(controller.getSnapshot().trace[0], first.trace[0]);
+  assert.equal(controller.getSnapshot().snapshot.state.balance, 80);
+});
+
+test('a throwing subscriber is reported without interrupting playback or other subscribers', (t) => {
+  const { controller, tasks, tick } = setup();
+  const fault = new Error('observer failed');
+  const report = t.mock.method(console, 'error', () => {});
+  const seen = [];
+  controller.subscribe(() => { throw fault; });
+  controller.subscribe(() => {
+    const { status, snapshot } = controller.getSnapshot();
+    seen.push([status, snapshot.step, tasks.size]);
+  });
+
+  controller.play();
+  controller.setSpeed(2);
+  while (tasks.size) tick();
+  assert.deepEqual(seen, [
+    ['playing', 0, 1], ['playing', 0, 1], ['playing', 1, 1],
+    ['playing', 2, 1], ['playing', 3, 1], ['completed', 4, 0],
+  ]);
+  assert.equal(report.mock.callCount(), seen.length);
+  assert.deepEqual(report.mock.calls[0].arguments, ['Playback subscriber failed', fault]);
 });

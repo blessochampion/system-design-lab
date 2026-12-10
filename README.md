@@ -1,10 +1,12 @@
-# System Design Lab · v0.2
+# System Design Lab
 
 An open-source-oriented, local-first learning workspace for understanding how systems work, fail and evolve. Public redistribution terms and licensing await owner approval.
 
 ## Start locally
 
 Use Node 20.19+ or 22.12+ (supported LTS recommended) and npm. From the project folder run `./setup.sh`. This checks prerequisites, installs missing project dependencies, runs tests and starts Vite. No global installations are performed. Alternatively, run `npm ci`, `npm test`, `npm run dev`. Open the URL Vite prints. Stop with Ctrl+C.
+
+The application version comes from `package.json`.
 
 ## Current milestone
 
