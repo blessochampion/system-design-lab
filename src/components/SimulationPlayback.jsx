@@ -48,17 +48,17 @@ export function ExecutionHistory({ trace, renderEvent }) {
       <h3>Execution history</h3>
       {trace.length === 0 ? <p>No events processed yet.</p> :
         <ol className="simulation-events simulation-events--history">
-          {trace.map(({ step, event }) => <li key={step}>{renderEvent(event)}</li>)}
+          {trace.map((entry) => <li key={entry.step}>{renderEvent(entry.event, entry)}</li>)}
         </ol>}
     </section>
   );
 }
 
-export function SimulationFeedback({ status, failure, describeEvent }) {
+export function SimulationFeedback({ status, failure, describeEvent, completionMessage = 'All events processed.' }) {
   return (
     <>
       <p role="status" className="simulation-status">
-        {statusLabels[status]}{status === 'completed' && ' · All events processed.'}
+        {statusLabels[status]}{status === 'completed' && ` · ${completionMessage}`}
       </p>
       {failure && (
         <p role="alert" className="simulation-error">

@@ -10,15 +10,16 @@ The application version comes from `package.json`.
 
 ## Current milestone
 
-- Canonical curriculum: 20 chapters and 155 planned topics, with stable IDs and search.
+- Canonical curriculum: 20 chapters and 155 topics, with stable IDs and search.
 - Light, dark and system themes; selected lesson and theme saved locally.
 - Responsive shell, sequential lesson navigation, keyboard focus and reduced-motion CSS.
-- Legacy capacity experiment preserved as an optional preview; no canonical lessons marked complete.
+- Lesson 00.01, “What is a system?”, includes an interactive bank account experiment and knowledge checks. The other 154 lessons are planned.
+- Legacy capacity and banking playback previews are available through the sidebar.
 - Shared experiment frame and a headless deterministic simulation runtime with a bank account reference fixture.
 
 ## Layout
 
-`src/content/` holds the curriculum and preferences; `src/components/` contains reusable UI; `src/lessons/` holds experiment views; `src/engine/` holds the headless runtime and model contracts. The existing pure capacity model and its tests remain in `src/simulation.mjs` and `src/simulation.test.mjs`.
+`src/content/` holds the curriculum and preferences; `src/components/` contains reusable UI; `src/lessons/` holds lessons and experiment views; `src/engine/` holds the headless runtime and model contracts. The existing pure capacity model and its tests remain in `src/simulation.mjs` and `src/simulation.test.mjs`.
 
 See the [simulation engine architecture](docs/architecture/simulation-engine.md) for the API and a runnable replay example.
 

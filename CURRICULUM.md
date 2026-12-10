@@ -1,6 +1,6 @@
-# System Design Lab — canonical curriculum v0.2
+# System Design Lab — canonical curriculum
 
-20 chapters, 155 planned topics. Source of truth: `src/content/curriculum.mjs`.
+20 chapters, 155 topics. Lesson 00.01 is ready. The remaining 154 topics are planned. Source of truth: `src/content/curriculum.mjs`.
 
 ## 00 · The engineering mindset
 
